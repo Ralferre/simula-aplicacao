@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef } from 'react';
+import { useMemo, useEffect, useRef } from 'react';
 import { listPumps, getPump } from '../../data/catalog';
 import { computeDrive, pulsesPerKg } from '../../domain/ga800/model';
 import { lookupFlow } from '../../domain/catalog/lookup';
@@ -11,6 +11,8 @@ import { Telemetry } from '../components/Telemetry';
 import { StatusBadge, resolveVisualState } from '../components/StatusBadge';
 import { DEFAULT_RUN_PARAMS, useSimulation } from '../useSimulation';
 import { useSeriesRecorder } from '../useSeriesRecorder';
+import { usePersisted } from '../usePersisted';
+import { defaultMotorRpm, PLATE_KW } from '../motorRpm';
 import { buildRecord } from '../buildRecord';
 import { PulseChart } from '../components/PulseChart';
 
@@ -34,16 +36,16 @@ const estimateNominalK = (
 
 export const Mode2Page = () => {
   const pumps = useMemo(() => listPumps(), []);
-  const [pumpCode, setPumpCode] = useState('');
-  const [pressureId, setPressureId] = useState('');
-  const [motorIndex, setMotorIndex] = useState(0);
-  const [gearRatio, setGearRatio] = useState<number | ''>('');
-  const [commandHz, setCommandHz] = useState(60);
-  const [targetMassKg, setTargetMassKg] = useState(2);
-  const [densityKgM3, setDensityKgM3] = useState(1000);
-  const [preact, setPreact] = useState(20);
-  const [timeoutS, setTimeoutS] = useState(600);
-  const [seed, setSeed] = useState(42);
+  const [pumpCode, setPumpCode] = usePersisted('m2.pumpCode', '');
+  const [pressureId, setPressureId] = usePersisted('m2.pressureId', '');
+  const [motorIndex, setMotorIndex] = usePersisted('m2.motorIndex', 0);
+  const [gearRatio, setGearRatio] = usePersisted<number | ''>('m2.gearRatio', '');
+  const [commandHz, setCommandHz] = usePersisted('m2.commandHz', 60);
+  const [targetMassKg, setTargetMassKg] = usePersisted('m2.targetMassKg', 2);
+  const [densityKgM3, setDensityKgM3] = usePersisted('m2.densityKgM3', 1000);
+  const [preact, setPreact] = usePersisted('m2.preact', 20);
+  const [timeoutS, setTimeoutS] = usePersisted('m2.timeoutS', 600);
+  const [seed, setSeed] = usePersisted('m2.seed', 42);
 
   const pump = pumpCode ? getPump(pumpCode) : null;
   const motor = pump?.motorOptions[motorIndex] ?? null;
@@ -54,6 +56,9 @@ export const Mode2Page = () => {
   const visual = resolveVisualState(status, snapshot, errorMessage);
   const { record } = useSeriesRecorder();
 
+  const [rpmInput, setRpmInput] = usePersisted<number | ''>('m2.motorRpm', '');
+  const motorRatedRpm = rpmInput || (motor ? defaultMotorRpm(motor.motorKw) : undefined);
+  const runRef = useRef<Parameters<typeof buildRecord>[2] | null>(null);
   const recordedRef = useRef(false);
   useEffect(() => {
     if (status === 'running' || status === 'paused' || status === 'idle') {
@@ -62,18 +67,7 @@ export const Mode2Page = () => {
     }
     if ((status === 'done' || status === 'fault') && snapshot && pumpCode && motor && gearRatioValid && !recordedRef.current) {
       recordedRef.current = true;
-      const pressure = getPressureOption(getPump(pumpCode), pressureId);
-      void record('mode2', pumpCode, buildRecord(snapshot, pumpCode, {
-        pressureId,
-        pressureBar: pressure.bar,
-        densityKgM3,
-        motorRatedPowerKw: motor.motorKw,
-        totalTimeS: snapshot.timeS,
-        gearRatio: gearRatioNum,
-        motorKw: motor.motorKw,
-        gearboxModel: motor.gearboxModel,
-        seed,
-      }));
+      if (runRef.current) void record('mode2', pumpCode, buildRecord(snapshot, pumpCode, { ...runRef.current, totalTimeS: snapshot.timeS }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, snapshot]);
@@ -86,11 +80,13 @@ export const Mode2Page = () => {
     const p = code ? getPump(code) : null;
     setPressureId(p?.pressures[0]?.id ?? '');
     setMotorIndex(0);
+    setRpmInput('');
   };
 
   const start = () => {
     if (!pump || !pressureId || !motor || !gearRatioValid || kNominal == null) return;
     const config: Mode2Config = {
+      motorRatedRpm,
       pumpCode,
       pressureId,
       commandHz,
@@ -107,6 +103,17 @@ export const Mode2Page = () => {
       pressureJitterFrac: 0.02,
       densityJitterFrac: 0.005,
     };
+    runRef.current = {
+        pressureId,
+        pressureBar: getPressureOption(pump, pressureId).bar,
+        densityKgM3,
+        motorRatedPowerKw: motor.motorKw,
+        totalTimeS: 0,
+        gearRatio: gearRatioNum,
+        motorKw: motor.motorKw,
+        gearboxModel: motor.gearboxModel,
+        seed,
+      };
     send({ type: 'start-mode2', config, params: { ...DEFAULT_RUN_PARAMS, pumpCode } });
   };
 
@@ -131,12 +138,17 @@ export const Mode2Page = () => {
           </label>
           <label>
             Motor / motoredutor
-            <MotorSelect pump={pump} value={motorIndex} onChange={setMotorIndex} />
+            <MotorSelect pump={pump} value={motorIndex} onChange={(i) => { setMotorIndex(i); setRpmInput(''); }} />
+          </label>
+          <label>
+            Rotação do motor na placa (rpm, 60 Hz){motor && motor.motorKw !== PLATE_KW && !rpmInput ? ' – estimada' : ''}
+            <input type="number" min={1500} max={1799} value={rpmInput || motorRatedRpm || ''}
+              onChange={(e) => setRpmInput(e.target.value === '' ? '' : Number(e.target.value))} />
           </label>
           <label>
             Relação de transformação do motoredutor (a validar)
-            <input type="number" value={gearRatio} min={0.1} step={0.1}
-              placeholder="ex.: 4"
+            <input type="number" value={gearRatio} min={0.1} step="any"
+              placeholder="ex.: 13.52"
               onChange={(e) => setGearRatio(e.target.value === '' ? '' : Number(e.target.value))} />
           </label>
           <label>

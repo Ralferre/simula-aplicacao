@@ -15,7 +15,7 @@ import { lookupFlow, lookupPower } from '../catalog/lookup';
 import type { PumpCurve } from '../catalog/types';
 import type { GA800Profile } from '../ga800/model';
 import { pulsesPerKg } from '../ga800/model';
-import { computeDrive } from '../ga800/model';
+import { computeDrive, slippedPumpRpm } from '../ga800/model';
 import {
   type EngineState,
   type Errors,
@@ -43,6 +43,8 @@ export interface Mode1Config {
   motorRatedPowerKw: number;
   /** Gear reduction ratio entered by the user (pumpRpm = motorRpm / gearRatio). */
   gearRatio: number;
+  /** Nameplate motor RPM at 60 Hz; omitted = no slip. */
+  motorRatedRpm?: number;
   /** Selected motor power (kW) from the pump's motorOptions. */
   motorKw: number;
   /** Selected gearbox model (e.g. "NS 27" or "externo"). */
@@ -155,7 +157,12 @@ export const tickMode1 = (
   });
 
   // Derive pump RPM for this step to look up flow/power (blocks out of range).
-  const { pumpRpm, pulseHz } = computeDrive(outputHz, config.gearRatio);
+  const drive = computeDrive(outputHz, config.gearRatio);
+  const { pulseHz } = drive;
+  const atSync = drive.pumpRpm >= pump.limits.rpmMin && drive.pumpRpm <= pump.limits.rpmMax;
+  const pumpRpm = atSync
+    ? slippedPumpRpm(outputHz, config.gearRatio, config.motorRatedRpm, lookupPower(pump, pressure, drive.pumpRpm), config.motorRatedPowerKw)
+    : drive.pumpRpm;
 
   let flowM3h = 0;
   let requiredPowerKw = 0;
@@ -187,6 +194,9 @@ export const tickMode1 = (
     config.densityKgM3,
     dtS,
   );
+
+  engine.pumpRpm = pumpRpm;
+  engine.motorRpm = pumpRpm * config.gearRatio;
 
   const errors = computeErrors(engine, config.targetMassKg, config.densityKgM3);
 

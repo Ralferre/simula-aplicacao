@@ -34,7 +34,11 @@ export const lookupPower = (
   pumpRpm: number,
 ): number => {
   assertRpmInRange(pump, pumpRpm);
-  return evaluateFit(pressure.power.fit, pumpRpm);
+  // Some digitized power curves are a copy of the flow curve. Until re-extracted,
+  // use the next pressure's power (a conservative upper bound).
+  const bad = (p: PressureOption) => p.power.fit.a === p.flow.fit.a && p.power.fit.b === p.flow.fit.b;
+  const source = bad(pressure) ? (pump.pressures.find((p) => p.bar > pressure.bar && !bad(p)) ?? pressure) : pressure;
+  return evaluateFit(source.power.fit, pumpRpm);
 };
 
 /** True when the pump RPM is within the published range. */

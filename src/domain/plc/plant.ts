@@ -12,7 +12,7 @@ import { getPressureOption } from '../catalog/pressure';
 import { lookupFlow, lookupPower } from '../catalog/lookup';
 import type { PumpCurve } from '../catalog/types';
 import type { GA800Profile } from '../ga800/model';
-import { computeDrive } from '../ga800/model';
+import { computeDrive, slippedPumpRpm } from '../ga800/model';
 import { type EngineState, stepEngine } from '../simulation/engine';
 import { ramp } from '../simulation/ramp';
 import type { Rng } from './rng';
@@ -25,6 +25,8 @@ export interface PlantConfig {
   motorRatedPowerKw: number;
   /** Gear reduction ratio entered by the user. */
   gearRatio: number;
+  /** Nameplate motor RPM at 60 Hz; omitted = no slip. */
+  motorRatedRpm?: number;
   /** Std of relative pressure fluctuation (fraction of bar), e.g. 0.02. */
   pressureJitterFrac: number;
   /** Std of relative density fluctuation (fraction), e.g. 0.005. */
@@ -68,7 +70,13 @@ export const stepPlant = (
     maxFrequencyHz: profile.maxFrequencyHz,
   });
 
-  const { pumpRpm } = computeDrive(outputHz, config.gearRatio);
+  const drive = computeDrive(outputHz, config.gearRatio);
+  const { pulseHz } = drive;
+  const atSync = drive.pumpRpm >= pump.limits.rpmMin && drive.pumpRpm <= pump.limits.rpmMax;
+  const pumpRpm = atSync
+    ? slippedPumpRpm(outputHz, config.gearRatio, config.motorRatedRpm, lookupPower(pump, pressure, drive.pumpRpm), config.motorRatedPowerKw)
+    : drive.pumpRpm;
+  void pulseHz;
 
   let flowM3h = 0;
   let requiredPowerKw = 0;
@@ -85,6 +93,8 @@ export const stepPlant = (
     const effectiveDensity = config.densityKgM3 * dJit;
     if (requiredPowerKw > config.motorRatedPowerKw) overload = true;
     stepEngine(engine, outputHz, config.gearRatio, flowM3h, requiredPowerKw, effectiveDensity, dtS);
+    engine.pumpRpm = pumpRpm;
+    engine.motorRpm = pumpRpm * config.gearRatio;
     return { engine, running: run, overload };
   }
 

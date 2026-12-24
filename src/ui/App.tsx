@@ -3,6 +3,7 @@ import { BrandFooter, BrandHeader, RsoftLogo } from './components/Brand';
 import { Mode1Page } from './pages/Mode1Page';
 import { Mode2Page } from './pages/Mode2Page';
 import { SeriesPage } from './pages/SeriesPage';
+import { LoginGate } from './LoginGate';
 import { RepositoryProvider } from './RepositoryContext';
 
 type Route = 'mode1' | 'mode2' | 'series';
@@ -31,6 +32,7 @@ export const App = () => {
   if (!entered) return <Splash onEnter={() => setEntered(true)} />;
 
   return (
+    <LoginGate>
     <RepositoryProvider>
       <div className="app">
         <BrandHeader title="Simulador de Dosagem" />
@@ -48,13 +50,15 @@ export const App = () => {
             ))}
           </nav>
           <main className="app-main">
-            {route === 'mode1' && <Mode1Page />}
-            {route === 'mode2' && <Mode2Page />}
+            {/* Kept mounted so forms and running simulations survive navigation. */}
+            <div hidden={route !== 'mode1'}><Mode1Page /></div>
+            <div hidden={route !== 'mode2'}><Mode2Page /></div>
             {route === 'series' && <SeriesPage />}
           </main>
         </div>
         <BrandFooter />
       </div>
     </RepositoryProvider>
+    </LoginGate>
   );
 };

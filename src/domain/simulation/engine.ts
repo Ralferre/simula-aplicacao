@@ -82,7 +82,7 @@ export const stepEngine = (
   state.flowM3h = flowM3h;
   state.requiredPowerKw = requiredPowerKw;
   state.volumeL += (flowM3h * 1000 * dtS) / 3600;
-  state.massKg = massKgFromVolumeL(state.volumeL, densityKgM3);
+  state.massKg += massKgFromVolumeL((flowM3h * 1000 * dtS) / 3600, densityKgM3);
   state.pulseCount += pulseHz * dtS;
 
   return state;

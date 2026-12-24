@@ -28,6 +28,7 @@ export const MONOBLOC_MOTOR_TABLE: Record<string, MotorOption[]> = {
   NM031: [{ motorKw: 1.5, gearboxModel: 'NS 27' }],
   NM038: [
     { motorKw: 2.2, gearboxModel: 'NS 37' },
+    { motorKw: 2.2, gearboxModel: 'NS 47' },
     { motorKw: 3.7, gearboxModel: 'NS 47' },
   ],
   NM045: [
@@ -38,12 +39,15 @@ export const MONOBLOC_MOTOR_TABLE: Record<string, MotorOption[]> = {
   NM053: [
     { motorKw: 3.7, gearboxModel: 'NS 57' },
     { motorKw: 5.5, gearboxModel: 'NS 57' },
+    { motorKw: 5.5, gearboxModel: 'NS 67' },
     { motorKw: 7.5, gearboxModel: 'NS 67' },
+    { motorKw: 7.5, gearboxModel: 'NS 57' },
   ],
   NM063: [
     { motorKw: 5.5, gearboxModel: 'NS 67' },
     { motorKw: 7.5, gearboxModel: 'NS 67' },
     { motorKw: 9.2, gearboxModel: 'NS 77' },
+    { motorKw: 9.2, gearboxModel: 'NS 67' },
     { motorKw: 11.0, gearboxModel: 'NS 77' },
   ],
   NM076: [
@@ -54,6 +58,7 @@ export const MONOBLOC_MOTOR_TABLE: Record<string, MotorOption[]> = {
   ],
   NM090: [
     { motorKw: 11.0, gearboxModel: 'NS 77' },
+    { motorKw: 11.0, gearboxModel: 'NS 87' },
     { motorKw: 15.0, gearboxModel: 'NS 87' },
     { motorKw: 18.5, gearboxModel: 'NS 87' },
     { motorKw: 22.0, gearboxModel: 'NS 87' },
@@ -63,6 +68,7 @@ export const MONOBLOC_MOTOR_TABLE: Record<string, MotorOption[]> = {
     { motorKw: 18.5, gearboxModel: 'NS 87' },
     { motorKw: 22.0, gearboxModel: 'NS 87' },
     { motorKw: 30.0, gearboxModel: 'NS 97' },
+    { motorKw: 30.0, gearboxModel: 'NS 87' },
   ],
 };
 

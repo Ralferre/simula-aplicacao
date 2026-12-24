@@ -1,7 +1,7 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-10-12T04:27:36.551Z",
-  "hash": "0f9daa1ba0e67aba79d5a87c6ede549dc7e038dce2066b8f34ff7431ad046e30",
+  "generatedAt": "2026-12-21T23:00:48.132Z",
+  "hash": "3ad5846a5eb174199d9b3ad7e5a1afe073c5eb6fd2e80cfc3bc117735a03664c",
   "pumps": [
     {
       "code": "NM015--01L",
@@ -11,10 +11,6 @@
         {
           "motorKw": 0.75,
           "gearboxModel": "NS 17"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -1505,10 +1501,6 @@
         {
           "motorKw": 0.75,
           "gearboxModel": "NS 17"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -4352,10 +4344,6 @@
         {
           "motorKw": 1.5,
           "gearboxModel": "NS 27"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -7657,12 +7645,12 @@
           "gearboxModel": "NS 37"
         },
         {
-          "motorKw": 3.7,
+          "motorKw": 2.2,
           "gearboxModel": "NS 47"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 3.7,
+          "gearboxModel": "NS 47"
         }
       ],
       "limits": {
@@ -8642,12 +8630,12 @@
           "gearboxModel": "NS 37"
         },
         {
-          "motorKw": 3.7,
+          "motorKw": 2.2,
           "gearboxModel": "NS 47"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 3.7,
+          "gearboxModel": "NS 47"
         }
       ],
       "limits": {
@@ -11419,10 +11407,6 @@
         {
           "motorKw": 5.5,
           "gearboxModel": "NS 57"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -12288,10 +12272,6 @@
         {
           "motorKw": 5.5,
           "gearboxModel": "NS 57"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -16466,12 +16446,16 @@
           "gearboxModel": "NS 57"
         },
         {
+          "motorKw": 5.5,
+          "gearboxModel": "NS 67"
+        },
+        {
           "motorKw": 7.5,
           "gearboxModel": "NS 67"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 7.5,
+          "gearboxModel": "NS 57"
         }
       ],
       "limits": {
@@ -17443,12 +17427,16 @@
           "gearboxModel": "NS 57"
         },
         {
+          "motorKw": 5.5,
+          "gearboxModel": "NS 67"
+        },
+        {
           "motorKw": 7.5,
           "gearboxModel": "NS 67"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 7.5,
+          "gearboxModel": "NS 57"
         }
       ],
       "limits": {
@@ -21911,12 +21899,12 @@
           "gearboxModel": "NS 77"
         },
         {
-          "motorKw": 11,
-          "gearboxModel": "NS 77"
+          "motorKw": 9.2,
+          "gearboxModel": "NS 67"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 11,
+          "gearboxModel": "NS 77"
         }
       ],
       "limits": {
@@ -22832,12 +22820,12 @@
           "gearboxModel": "NS 77"
         },
         {
-          "motorKw": 11,
-          "gearboxModel": "NS 77"
+          "motorKw": 9.2,
+          "gearboxModel": "NS 67"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 11,
+          "gearboxModel": "NS 77"
         }
       ],
       "limits": {
@@ -26994,10 +26982,6 @@
         {
           "motorKw": 15,
           "gearboxModel": "NS 77"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -28011,10 +27995,6 @@
         {
           "motorKw": 15,
           "gearboxModel": "NS 77"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -32093,6 +32073,10 @@
           "gearboxModel": "NS 77"
         },
         {
+          "motorKw": 11,
+          "gearboxModel": "NS 87"
+        },
+        {
           "motorKw": 15,
           "gearboxModel": "NS 87"
         },
@@ -32103,10 +32087,6 @@
         {
           "motorKw": 22,
           "gearboxModel": "NS 87"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -33374,6 +33354,10 @@
           "gearboxModel": "NS 77"
         },
         {
+          "motorKw": 11,
+          "gearboxModel": "NS 87"
+        },
+        {
           "motorKw": 15,
           "gearboxModel": "NS 87"
         },
@@ -33384,10 +33368,6 @@
         {
           "motorKw": 22,
           "gearboxModel": "NS 87"
-        },
-        {
-          "motorKw": 0,
-          "gearboxModel": "externo"
         }
       ],
       "limits": {
@@ -38150,8 +38130,8 @@
           "gearboxModel": "NS 97"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 30,
+          "gearboxModel": "NS 87"
         }
       ],
       "limits": {
@@ -39730,8 +39710,8 @@
           "gearboxModel": "NS 97"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 30,
+          "gearboxModel": "NS 87"
         }
       ],
       "limits": {
@@ -40723,8 +40703,8 @@
           "gearboxModel": "NS 97"
         },
         {
-          "motorKw": 0,
-          "gearboxModel": "externo"
+          "motorKw": 30,
+          "gearboxModel": "NS 87"
         }
       ],
       "limits": {

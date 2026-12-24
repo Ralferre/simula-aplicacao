@@ -89,3 +89,14 @@ export const pulsesPerKg = (
   }
   return (pulseHz * 3600) / (flowM3h * densityKgM3);
 };
+
+/** Pump RPM with motor slip (V/f, no compensation): slip is proportional to load. */
+export const slippedPumpRpm = (
+  outputHz: number, gearRatio: number, ratedRpm: number | undefined,
+  requiredKw: number, ratedKw: number,
+): number => {
+  const syncRpm = 30 * outputHz; // 4 poles
+  if (!ratedRpm || syncRpm <= 0 || !(ratedKw > 0) || !Number.isFinite(ratedKw)) return syncRpm / gearRatio;
+  const load = requiredKw / ((ratedKw * syncRpm) / ratedRpm);
+  return Math.max(0, syncRpm - (1800 - ratedRpm) * load) / gearRatio;
+};

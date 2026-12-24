@@ -1,5 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { DexieSimulationRepository } from '../infra/dexie-repository';
+import { supabase, SupabaseRepository } from '../infra/supabase';
 import type { SimulationRepository } from '../infra/repository';
 
 const RepositoryContext = createContext<SimulationRepository | null>(null);
@@ -9,7 +10,7 @@ export { RepositoryContext };
 
 export const RepositoryProvider = ({ children }: { children: ReactNode }) => {
   const repo = useMemo<SimulationRepository>(
-    () => new DexieSimulationRepository(),
+    () => (supabase ? new SupabaseRepository() : new DexieSimulationRepository()),
     [],
   );
   return (

@@ -87,7 +87,7 @@ const seriesOf = (code: string): PumpSeries =>
 const motorOptionsOf = (code: string, series: PumpSeries): MotorOption[] => {
   if (series === 'SY' || series === 'SP') return [EXTERNAL_DRIVE];
   const table = MONOBLOC_MOTOR_TABLE[baseModel(code)];
-  return table ? [...table, EXTERNAL_DRIVE] : [EXTERNAL_DRIVE];
+  return table ?? [EXTERNAL_DRIVE];
 };
 
 const buildPump = (rec: RawRecord): PumpCurve => {

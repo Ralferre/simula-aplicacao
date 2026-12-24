@@ -27,10 +27,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run verify
       # GitHub Pages serves at /<repo>/. Derive the base from the repo name so
       # the asset paths resolve regardless of the chosen repository name.
       - name: Build
         env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
           VITE_BASE: /${{ github.event.repository.name }}/
         run: npm run build
       - uses: actions/configure-pages@v5

@@ -41,6 +41,8 @@ export interface Mode2Config {
   motorRatedPowerKw: number;
   /** Gear reduction ratio entered by the user. */
   gearRatio: number;
+  /** Nameplate motor RPM at 60 Hz; omitted = no slip. */
+  motorRatedRpm?: number;
   /** Selected motor power (kW) from the pump's motorOptions. */
   motorKw: number;
   /** Selected gearbox model (e.g. "NS 27" or "externo"). */
@@ -83,6 +85,7 @@ const toPlantConfig = (c: Mode2Config): PlantConfig => ({
   densityKgM3: c.densityKgM3,
   motorRatedPowerKw: c.motorRatedPowerKw,
   gearRatio: c.gearRatio,
+  motorRatedRpm: c.motorRatedRpm,
   pressureJitterFrac: c.pressureJitterFrac,
   densityJitterFrac: c.densityJitterFrac,
 });
